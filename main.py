@@ -56,6 +56,7 @@ class Game:
         self.score = 0
         self.lives = START_LIVES
         self.game_over = False
+        self.paused = False  # True 면 일시정지 중 (P 키로 켜고 끈다)
 
     # ---------------- 입력 ----------------
     def handle_events(self):
@@ -64,6 +65,8 @@ class Game:
                 self.running = False
             elif self.on_title:
                 self.handle_title_event(event)  # 시작 화면 입력은 여기서만 처리
+            elif self.paused:
+                self.handle_pause_event(event)  # 일시정지 중 입력은 여기서만 처리 (적 생성·발사 없음)
             elif event.type == SPAWN_ENEMY and not self.game_over:
                 enemy = Enemy()
                 self.enemies.add(enemy)
@@ -77,6 +80,17 @@ class Game:
                     self.all_sprites.add(bullet)
                 elif event.key == pygame.K_r and self.game_over:
                     self.reset()
+                elif event.key == pygame.K_p and not self.game_over:
+                    self.paused = True
+
+    def handle_pause_event(self, event):
+        """일시정지 중의 입력: P 면 이어서 진행, ESC 면 종료. (적 생성·발사 없음)"""
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_p:
+                self.paused = False
+            elif event.key == pygame.K_ESCAPE:
+                self.running = False
+
     def handle_title_event(self, event):
         """시작 화면의 입력: SPACE 면 새 판 시작, ESC 면 종료. (적 생성·발사 없음)"""
         if event.type == pygame.KEYDOWN:
@@ -89,8 +103,8 @@ class Game:
     # ---------------- 갱신 ----------------
     
     def update(self):
-        if self.game_over:
-            return
+        if self.game_over or self.paused:
+            return  # 게임 오버·일시정지면 화면(배경 포함)을 멈춤
 
         self.background.update()
 
