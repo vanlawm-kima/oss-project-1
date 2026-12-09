@@ -131,13 +131,16 @@ class Game:
             self.end_game()
 
 
-    def end_game(self):
-        """게임 오버 처리."""
-        self.game_over = True
-
+    def update_high_score(self):
+        """이번 점수가 최고 점수보다 높으면 최고 점수를 바꾸고 파일에 저장한다."""
         if self.score > self.high_score:
             self.high_score = self.score
             save_high_score(self.high_score)
+
+    def end_game(self):
+        """게임 오버 처리."""
+        self.game_over = True
+        self.update_high_score()
 
     # ---------------- 그리기 ----------------
     def draw_text(self, text, font, color, **position):
