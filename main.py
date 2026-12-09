@@ -225,6 +225,11 @@ class Game:
         while self.running:
             self.clock.tick(FPS)
             self.step()
+        # ESC·창 닫기로 게임 도중에 끝내도 그 판의 점수가 최고 점수보다 높으면 저장한다
+        try:
+            self.update_high_score()
+        except OSError:
+            pass  # 저장 파일을 쓸 수 없어도 종료는 막지 않는다
         pygame.quit()
 
 
