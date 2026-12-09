@@ -178,7 +178,15 @@ class Game:
         )
         if self.game_over:
             self.draw_game_over()
+        if self.paused:
+            self.draw_pause()
         pygame.display.flip()
+
+    def draw_pause(self):
+        """일시정지 화면: 어두운 막 위에 PAUSED 와 이어하는 방법을 보여 준다."""
+        self.screen.blit(self.dark_shade, (0, 0))
+        self.draw_text("PAUSED", self.big_font, YELLOW, center=(WIDTH // 2, HEIGHT // 2 - 20))
+        self.draw_text("Press P to resume", self.font, WHITE, center=(WIDTH // 2, HEIGHT // 2 + 40))
 
     def draw_title(self):
         """시작 화면: 게임 이름, 플레이어 그림, 조작 안내, 깜빡이는 시작 안내."""
