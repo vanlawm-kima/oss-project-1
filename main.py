@@ -4,6 +4,7 @@ import sys
 import pygame
 
 from settings import (
+    START_BOMBS,
     FIRE_INTERVAL,
     WIDTH, HEIGHT, FPS, TITLE, HIGHSCORE_FILE,
     ENEMY_SPAWN_MS, START_LIVES, SCORE_PER_ENEMY,
@@ -57,6 +58,7 @@ class Game:
         self.score = 0
         self.lives = START_LIVES
         self.game_over = False
+        self.bombs = START_BOMBS
         self.shot_wait = 0
 
     # ---------------- 입력 ----------------
@@ -77,6 +79,10 @@ class Game:
                     bullet = self.player.shoot()
                     self.bullets.add(bullet)
                     self.all_sprites.add(bullet)
+                elif event.key == pygame.K_b and not self.game_over and self.bombs > 0:
+                    self.bombs -= 1
+                    for enemy in list(self.enemies):
+                        enemy.kill()
                 elif event.key == pygame.K_r and self.game_over:
                     self.reset()
     def handle_title_event(self, event):
@@ -172,6 +178,7 @@ class Game:
             WHITE,
             topleft=(10, 10)
         )
+        self.draw_text(f"BOMB: {self.bombs}", self.font, WHITE, topleft=(10, 50))
         if self.game_over:
             self.draw_game_over()
         pygame.display.flip()
@@ -182,6 +189,7 @@ class Game:
         self.screen.blit(self.dark_shade, (0, 0))
         self.draw_text(TITLE, self.big_font, YELLOW, center=(cx, 150))
         self.screen.blit(self.player.image, self.player.image.get_rect(center=(cx, 270)))
+        controls = ("LEFT / RIGHT : Move", "SPACE : Shoot", "B : Bomb", "R : Restart", "ESC : Quit")
         controls = ("LEFT / RIGHT : Move", "HOLD SPACE : Auto Fire", "R : Restart", "ESC : Quit")
         for i, line in enumerate(controls):
             self.draw_text(line, self.font, WHITE, center=(cx, 370 + i * 34))
